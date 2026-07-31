@@ -1,3 +1,4 @@
+![CI](https://github.com/filrichard/WhyTho/actions/workflows/ci.yml/badge.svg)
 # whytho
 
 **whytho** is a UNIX process investigation tool that explains **why a process is running** by combining OS-level process metadata with evidence-based analysis.
