@@ -3,6 +3,7 @@ CPPFLAGS	:= -Iinclude -MMD -MP
 CXXFLAGS	:= -std=c++20 -Wall -Wextra -Wpedantic -Wconversion -O2
 LDFLAGS		:=
 LDLIBS		:=
+TIDY 		:= clang-tidy
 
 UNAME_S 	:= $(shell uname -s)
 
@@ -47,7 +48,9 @@ TEST_SRC := \
 OBJ_TEST := $(patsubst %.cpp,$(BUILD_DIR)/%.o,$(TEST_SRC))
 DEP_TEST := $(OBJ_TEST:.o=.d)
 
-.PHONY: all clean test run fmt
+ALL_SRC := $(sort $(SRC_COMMON) $(TEST_SRC))
+
+.PHONY: all clean test run fmt tidy
 
 all: $(APP)
 
@@ -69,6 +72,9 @@ test: $(TESTS)
 
 run: $(APP)
 	./$(APP) self
+
+tidy:
+	$(TIDY) $(ALL_SRC) -- $(CPPFLAGS) $(CXXFLAGS)
 
 clean:
 	rm -rf $(BUILD_DIR) $(BIN_DIR)
