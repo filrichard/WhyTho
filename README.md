@@ -44,7 +44,7 @@ whytho does **not** claim to infer intent or detect malware. It surfaces facts a
   - Missing strings represented as `null`
   - Suitable for scripting and automation
 
-### CLI ergonomics
+### CLI flags
 - `--help`, `--version`
 - Clear error messages
 - Strict PID validation
