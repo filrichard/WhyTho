@@ -1,11 +1,11 @@
-#include <iostream>
-#include <cstdlib>
-#include <cerrno>
-#include <cstring>
-#include <unistd.h>
-#include "whytho/backend.h"
 #include "whytho/analyzer.h"
+#include "whytho/backend.h"
 #include "whytho/render.h"
+#include <cerrno>
+#include <cstdlib>
+#include <cstring>
+#include <iostream>
+#include <unistd.h>
 #define WHYTHO_VERSION "0.1.0"
 
 static bool parse_pid( const char* s, pid_t& out )
@@ -23,28 +23,27 @@ static bool parse_pid( const char* s, pid_t& out )
 
     if ( errno != 0 || end == s || *end != '\0' )
         return false;
-    
+
     if ( val < 0 )
         return false;
-    
+
     out = static_cast< pid_t >( val );
     return true;
 }
 
 static void print_help()
 {
-    std::cout <<
-        "whytho — explains why a process is running\n\n"
-        "Usage:\n"
-        "  whytho <pid>\n\n"
-        "Options:\n"
-        "  --help       Show this help message\n"
-        "  --version    Show version information\n"
-        "  --json       Renders output in JSON\n"
-        "  self         Shows information about the \"WhyTho\" process\n";
+    std::cout << "whytho — explains why a process is running\n\n"
+                 "Usage:\n"
+                 "  whytho <pid>\n\n"
+                 "Options:\n"
+                 "  --help       Show this help message\n"
+                 "  --version    Show version information\n"
+                 "  --json       Renders output in JSON\n"
+                 "  self         Shows information about the \"WhyTho\" process\n";
 }
 
-int main ( int argc, char** argv )
+int main( int argc, char** argv )
 {
     if ( argc < 2 )
     {
@@ -59,9 +58,21 @@ int main ( int argc, char** argv )
     {
         std::string arg = argv[ i ];
 
-        if ( arg == "--help" ) { print_help(); return 0; }
-        if ( arg == "--version" ) { std::cout << "WhyTho Version " << WHYTHO_VERSION << "\n"; return 0; }
-        if ( arg == "--json" ) { json = true; continue; }
+        if ( arg == "--help" )
+        {
+            print_help();
+            return 0;
+        }
+        if ( arg == "--version" )
+        {
+            std::cout << "WhyTho Version " << WHYTHO_VERSION << "\n";
+            return 0;
+        }
+        if ( arg == "--json" )
+        {
+            json = true;
+            continue;
+        }
 
         if ( target.empty() )
             target = arg;
@@ -73,7 +84,7 @@ int main ( int argc, char** argv )
     }
 
     pid_t pid{};
-    
+
     if ( !parse_pid( argv[ 1 ], pid ) )
     {
         std::cerr << "Error: invalid PID: " << argv[ 1 ] << "\n";
@@ -90,8 +101,10 @@ int main ( int argc, char** argv )
 
     std::vector< whytho::Finding > analysis = whytho::analyze( *info );
 
-    if ( json ) whytho::render_json( *info, analysis );
-    else        whytho::render_human( *info, analysis );
+    if ( json )
+        whytho::render_json( *info, analysis );
+    else
+        whytho::render_human( *info, analysis );
 
     return 0;
 }
