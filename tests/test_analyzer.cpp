@@ -4,44 +4,62 @@
 #include <string>
 #include <vector>
 
-static int g_tests_run    = 0;
+static int g_tests_run = 0;
 static int g_tests_passed = 0;
 static int g_tests_failed = 0;
 
-#define TEST( name )                                                \
-    static void test_##name();                                      \
-    static struct TestRegistrar_##name {                            \
-        TestRegistrar_##name() {                                    \
-            std::cout << "[TEST] " << #name << std::endl;           \
-            g_tests_run++;                                          \
-            try {                                                   \
-                test_##name();                                      \
-                g_tests_passed++;                                   \
-                std::cout << "  ✓ PASS\n" << std::endl;            \
-            } catch ( const std::exception& e ) {                   \
-                g_tests_failed++;                                   \
-                std::cerr << "  ✗ FAIL: " << e.what() << "\n" << std::endl; \
-            }                                                       \
-        }                                                           \
-    } g_test_registrar_##name;                                      \
+#define TEST( name )                                                                               \
+    static void test_##name();                                                                     \
+    static struct TestRegistrar_##name                                                             \
+    {                                                                                              \
+        TestRegistrar_##name()                                                                     \
+        {                                                                                          \
+            std::cout << "[TEST] " << #name << std::endl;                                          \
+            g_tests_run++;                                                                         \
+            try                                                                                    \
+            {                                                                                      \
+                test_##name();                                                                     \
+                g_tests_passed++;                                                                  \
+                std::cout << "  ✓ PASS\n" << std::endl;                                            \
+            }                                                                                      \
+            catch ( const std::exception& e )                                                      \
+            {                                                                                      \
+                g_tests_failed++;                                                                  \
+                std::cerr << "  ✗ FAIL: " << e.what() << "\n" << std::endl;                        \
+            }                                                                                      \
+        }                                                                                          \
+    } g_test_registrar_##name;                                                                     \
     static void test_##name()
 
-#define ASSERT( cond ) \
-    do { if ( !(cond) ) throw std::runtime_error( "Assertion failed: " #cond " at line " + std::to_string(__LINE__) ); } while(0)
+#define ASSERT( cond )                                                                             \
+    do                                                                                             \
+    {                                                                                              \
+        if ( !( cond ) )                                                                           \
+            throw std::runtime_error( "Assertion failed: " #cond " at line " +                     \
+                                      std::to_string( __LINE__ ) );                                \
+    }                                                                                              \
+    while ( 0 )
 
-#define ASSERT_EQ( a, b ) \
-    do { if ( (a) != (b) ) throw std::runtime_error( "Expected " #a " == " #b " at line " + std::to_string(__LINE__) ); } while(0)
+#define ASSERT_EQ( a, b )                                                                          \
+    do                                                                                             \
+    {                                                                                              \
+        if ( ( a ) != ( b ) )                                                                      \
+            throw std::runtime_error( "Expected " #a " == " #b " at line " +                       \
+                                      std::to_string( __LINE__ ) );                                \
+    }                                                                                              \
+    while ( 0 )
 
 static int count_severity( const std::vector< whytho::Finding >& findings, whytho::Severity sev )
 {
     int count = 0;
     for ( const auto& f : findings )
-        if ( f.severity == sev ) ++count;
+        if ( f.severity == sev )
+            ++count;
     return count;
 }
 
 static bool has_message_containing( const std::vector< whytho::Finding >& findings,
-                                     const std::string& needle )
+                                    const std::string& needle )
 {
     for ( const auto& f : findings )
         if ( f.message.find( needle ) != std::string::npos )
@@ -49,8 +67,7 @@ static bool has_message_containing( const std::vector< whytho::Finding >& findin
     return false;
 }
 
-static bool has_category( const std::vector< whytho::Finding >& findings,
-                          const std::string& cat )
+static bool has_category( const std::vector< whytho::Finding >& findings, const std::string& cat )
 {
     for ( const auto& f : findings )
         if ( f.category == cat )
@@ -59,7 +76,7 @@ static bool has_category( const std::vector< whytho::Finding >& findings,
 }
 
 static const whytho::Finding* find_first_severity( const std::vector< whytho::Finding >& findings,
-                                                    whytho::Severity sev )
+                                                   whytho::Severity sev )
 {
     for ( const auto& f : findings )
         if ( f.severity == sev )
@@ -70,13 +87,11 @@ static const whytho::Finding* find_first_severity( const std::vector< whytho::Fi
 TEST( apple_system_binary )
 {
     whytho::ProcessInfo p;
-    p.pid      = 100;
-    p.ppid     = 1;
-    p.uid      = 0;
+    p.pid = 100;
+    p.ppid = 1;
+    p.uid = 0;
     p.exe_path = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow";
-    p.ancestry = {
-        { 1, "/sbin/launchd" }
-    };
+    p.ancestry = { { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -89,13 +104,11 @@ TEST( apple_system_binary )
 TEST( third_party_system_service )
 {
     whytho::ProcessInfo p;
-    p.pid      = 200;
-    p.ppid     = 1;
-    p.uid      = 0;
+    p.pid = 200;
+    p.ppid = 1;
+    p.uid = 0;
     p.exe_path = "/Library/PrivilegedHelperTools/com.example.daemon";
-    p.ancestry = {
-        { 1, "/sbin/launchd" }
-    };
+    p.ancestry = { { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -106,13 +119,11 @@ TEST( third_party_system_service )
 TEST( user_agent_direct_launchd_child )
 {
     whytho::ProcessInfo p;
-    p.pid      = 300;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 300;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Applications/MyApp.app/Contents/MacOS/MyApp";
-    p.ancestry = {
-        { 1, "/sbin/launchd" }
-    };
+    p.ancestry = { { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -123,14 +134,11 @@ TEST( user_agent_direct_launchd_child )
 TEST( user_session_process )
 {
     whytho::ProcessInfo p;
-    p.pid      = 400;
-    p.ppid     = 350;
-    p.uid      = 501;
+    p.pid = 400;
+    p.ppid = 350;
+    p.uid = 501;
     p.exe_path = "/usr/bin/some-user-tool";
-    p.ancestry = {
-        { 350, "/usr/libexec/some-parent" },
-        { 1,   "/sbin/launchd" }
-    };
+    p.ancestry = { { 350, "/usr/libexec/some-parent" }, { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -141,15 +149,13 @@ TEST( user_session_process )
 TEST( interactive_shell_launch )
 {
     whytho::ProcessInfo p;
-    p.pid      = 500;
-    p.ppid     = 450;
-    p.uid      = 501;
+    p.pid = 500;
+    p.ppid = 450;
+    p.uid = 501;
     p.exe_path = "/usr/local/bin/mytool";
-    p.ancestry = {
-        { 450, "/bin/zsh" },
-        { 400, "/Applications/iTerm.app/Contents/MacOS/iTerm2" },
-        { 1,   "/sbin/launchd" }
-    };
+    p.ancestry = { { 450, "/bin/zsh" },
+                   { 400, "/Applications/iTerm.app/Contents/MacOS/iTerm2" },
+                   { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -160,14 +166,12 @@ TEST( interactive_shell_launch )
 TEST( app_child_subprocess )
 {
     whytho::ProcessInfo p;
-    p.pid      = 600;
-    p.ppid     = 550;
-    p.uid      = 501;
+    p.pid = 600;
+    p.ppid = 550;
+    p.uid = 501;
     p.exe_path = "/Applications/MyApp.app/Contents/Helpers/helper";
-    p.ancestry = {
-        { 550, "/Applications/MyApp.app/Contents/MacOS/MyApp" },
-        { 1,   "/sbin/launchd" }
-    };
+    p.ancestry = { { 550, "/Applications/MyApp.app/Contents/MacOS/MyApp" },
+                   { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -178,13 +182,11 @@ TEST( app_child_subprocess )
 TEST( unknown_no_launchd_ancestry )
 {
     whytho::ProcessInfo p;
-    p.pid      = 700;
-    p.ppid     = 650;
-    p.uid      = 501;
+    p.pid = 700;
+    p.ppid = 650;
+    p.uid = 501;
     p.exe_path = "/usr/bin/orphan";
-    p.ancestry = {
-        { 650, "/usr/bin/some-parent" }
-    };
+    p.ancestry = { { 650, "/usr/bin/some-parent" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -196,9 +198,9 @@ TEST( unknown_no_launchd_ancestry )
 TEST( exec_path_deleted_binary )
 {
     whytho::ProcessInfo p;
-    p.pid      = 800;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 800;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/tmp/malware (deleted)";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -212,9 +214,9 @@ TEST( exec_path_deleted_binary )
 TEST( exec_path_tmp_directory )
 {
     whytho::ProcessInfo p;
-    p.pid      = 900;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 900;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/tmp/evil.sh";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -228,9 +230,9 @@ TEST( exec_path_tmp_directory )
 TEST( exec_path_var_tmp )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1000;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1000;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/var/tmp/sketchy";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -243,9 +245,9 @@ TEST( exec_path_var_tmp )
 TEST( exec_path_hidden_component )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1100;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1100;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Users/alice/.hidden/tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -259,9 +261,9 @@ TEST( exec_path_hidden_component )
 TEST( exec_path_user_home_outside_standard_dirs )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1200;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1200;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Users/bob/Downloads/installer.sh";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -275,9 +277,9 @@ TEST( exec_path_user_home_outside_standard_dirs )
 TEST( exec_path_user_applications_ok )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1250;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1250;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Users/carol/Applications/MyTool.app/Contents/MacOS/MyTool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -289,9 +291,9 @@ TEST( exec_path_user_applications_ok )
 TEST( exec_path_trusted_location )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1300;
-    p.ppid     = 1;
-    p.uid      = 0;
+    p.pid = 1300;
+    p.ppid = 1;
+    p.uid = 0;
     p.exe_path = "/usr/bin/some-tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -304,9 +306,9 @@ TEST( exec_path_trusted_location )
 TEST( exec_path_homebrew_intel )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1400;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1400;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/usr/local/bin/fish";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -318,9 +320,9 @@ TEST( exec_path_homebrew_intel )
 TEST( exec_path_homebrew_apple_silicon )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1500;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1500;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/opt/homebrew/bin/zsh";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -332,9 +334,9 @@ TEST( exec_path_homebrew_apple_silicon )
 TEST( exec_path_non_standard_but_benign )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1600;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1600;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/opt/custom/bin/mytool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -348,9 +350,9 @@ TEST( exec_path_non_standard_but_benign )
 TEST( exec_path_empty )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1700;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1700;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -363,9 +365,9 @@ TEST( exec_path_empty )
 TEST( code_sign_not_collected )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1800;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1800;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/usr/bin/tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
@@ -378,15 +380,15 @@ TEST( code_sign_not_collected )
 TEST( code_sign_unsigned )
 {
     whytho::ProcessInfo p;
-    p.pid      = 1900;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 1900;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/usr/local/bin/unsigned-tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
     cs.is_signed = false;
-    p.code_sign  = cs;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -398,16 +400,16 @@ TEST( code_sign_unsigned )
 TEST( code_sign_invalid_signature )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2000;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 2000;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Applications/Tampered.app/Contents/MacOS/Tampered";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
     cs.is_signed = true;
-    cs.is_valid  = false;
-    p.code_sign  = cs;
+    cs.is_valid = false;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -419,26 +421,27 @@ TEST( code_sign_invalid_signature )
 TEST( code_sign_apple_signed )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2100;
-    p.ppid     = 1;
-    p.uid      = 0;
+    p.pid = 2100;
+    p.ppid = 1;
+    p.uid = 0;
     p.exe_path = "/usr/bin/Safari";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
-    cs.is_signed       = true;
-    cs.is_valid        = true;
+    cs.is_signed = true;
+    cs.is_valid = true;
     cs.is_apple_signed = true;
-    cs.is_hardened     = true;
-    cs.signing_id      = "com.apple.Safari";
-    p.code_sign        = cs;
+    cs.is_hardened = true;
+    cs.signing_id = "com.apple.Safari";
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
     ASSERT( has_message_containing( findings, "Signed by Apple" ) );
     ASSERT( has_message_containing( findings, "com.apple.Safari" ) );
     const auto* high = find_first_severity( findings, whytho::Severity::High );
-    if ( high ) {
+    if ( high )
+    {
         ASSERT( high->category != "code-sign" );
     }
 }
@@ -446,21 +449,21 @@ TEST( code_sign_apple_signed )
 TEST( code_sign_third_party_valid )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2200;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 2200;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Applications/MyApp.app/Contents/MacOS/MyApp";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
-    cs.is_signed       = true;
-    cs.is_valid        = true;
+    cs.is_signed = true;
+    cs.is_valid = true;
     cs.is_apple_signed = false;
-    cs.is_hardened     = true;
-    cs.is_notarized    = true;
-    cs.team_id         = "ABC123XYZ";
-    cs.signing_id      = "com.example.MyApp";
-    p.code_sign        = cs;
+    cs.is_hardened = true;
+    cs.is_notarized = true;
+    cs.team_id = "ABC123XYZ";
+    cs.signing_id = "com.example.MyApp";
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -472,20 +475,20 @@ TEST( code_sign_third_party_valid )
 TEST( code_sign_not_hardened )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2300;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 2300;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Applications/OldApp.app/Contents/MacOS/OldApp";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
-    cs.is_signed       = true;
-    cs.is_valid        = true;
+    cs.is_signed = true;
+    cs.is_valid = true;
     cs.is_apple_signed = false;
-    cs.is_hardened     = false;
-    cs.is_notarized    = false;
-    cs.team_id         = "XYZ789ABC";
-    p.code_sign        = cs;
+    cs.is_hardened = false;
+    cs.is_notarized = false;
+    cs.team_id = "XYZ789ABC";
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -497,20 +500,20 @@ TEST( code_sign_not_hardened )
 TEST( code_sign_not_notarized )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2400;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 2400;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/Applications/Unnotarized.app/Contents/MacOS/Unnotarized";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
-    cs.is_signed       = true;
-    cs.is_valid        = true;
+    cs.is_signed = true;
+    cs.is_valid = true;
     cs.is_apple_signed = false;
-    cs.is_hardened     = true;
-    cs.is_notarized    = false;
-    cs.team_id         = "DEF456GHI";
-    p.code_sign        = cs;
+    cs.is_hardened = true;
+    cs.is_notarized = false;
+    cs.team_id = "DEF456GHI";
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -522,23 +525,23 @@ TEST( code_sign_not_notarized )
 TEST( findings_sorted_by_severity )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2500;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 2500;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/tmp/evil (deleted)";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
-    cs.is_signed       = true;
-    cs.is_valid        = false;
-    p.code_sign        = cs;
+    cs.is_signed = true;
+    cs.is_valid = false;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
     ASSERT( count_severity( findings, whytho::Severity::High ) >= 2 );
 
     ASSERT( !findings.empty() );
-    ASSERT_EQ( findings[0].severity, whytho::Severity::High );
+    ASSERT_EQ( findings[ 0 ].severity, whytho::Severity::High );
 
     bool seen_non_high = false;
     for ( const auto& f : findings )
@@ -553,14 +556,11 @@ TEST( findings_sorted_by_severity )
 TEST( shell_detection_fish )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2600;
-    p.ppid     = 2550;
-    p.uid      = 501;
+    p.pid = 2600;
+    p.ppid = 2550;
+    p.uid = 501;
     p.exe_path = "/usr/local/bin/mytool";
-    p.ancestry = {
-        { 2550, "/usr/local/bin/fish" },
-        { 1,    "/sbin/launchd" }
-    };
+    p.ancestry = { { 2550, "/usr/local/bin/fish" }, { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -571,14 +571,11 @@ TEST( shell_detection_fish )
 TEST( shell_detection_homebrew_apple_silicon_zsh )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2700;
-    p.ppid     = 2650;
-    p.uid      = 501;
+    p.pid = 2700;
+    p.ppid = 2650;
+    p.uid = 501;
     p.exe_path = "/usr/bin/tool";
-    p.ancestry = {
-        { 2650, "/opt/homebrew/bin/zsh" },
-        { 1,    "/sbin/launchd" }
-    };
+    p.ancestry = { { 2650, "/opt/homebrew/bin/zsh" }, { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -589,14 +586,11 @@ TEST( shell_detection_homebrew_apple_silicon_zsh )
 TEST( shell_detection_ksh )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2800;
-    p.ppid     = 2750;
-    p.uid      = 501;
+    p.pid = 2800;
+    p.ppid = 2750;
+    p.uid = 501;
     p.exe_path = "/usr/bin/script";
-    p.ancestry = {
-        { 2750, "/bin/ksh" },
-        { 1,    "/sbin/launchd" }
-    };
+    p.ancestry = { { 2750, "/bin/ksh" }, { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -607,14 +601,11 @@ TEST( shell_detection_ksh )
 TEST( lineage_includes_pids )
 {
     whytho::ProcessInfo p;
-    p.pid      = 2900;
-    p.ppid     = 100;
-    p.uid      = 501;
+    p.pid = 2900;
+    p.ppid = 100;
+    p.uid = 501;
     p.exe_path = "/usr/bin/child";
-    p.ancestry = {
-        { 100, "/usr/bin/parent" },
-        { 1,   "/sbin/launchd" }
-    };
+    p.ancestry = { { 100, "/usr/bin/parent" }, { 1, "/sbin/launchd" } };
 
     const auto findings = whytho::analyze( p );
 
@@ -625,9 +616,9 @@ TEST( lineage_includes_pids )
 TEST( lineage_empty_ancestry )
 {
     whytho::ProcessInfo p;
-    p.pid      = 3000;
-    p.ppid     = 0;
-    p.uid      = 501;
+    p.pid = 3000;
+    p.ppid = 0;
+    p.uid = 501;
     p.exe_path = "/usr/bin/orphan";
     p.ancestry = {};
 
@@ -639,16 +630,16 @@ TEST( lineage_empty_ancestry )
 TEST( multiple_high_severity_issues )
 {
     whytho::ProcessInfo p;
-    p.pid      = 3100;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 3100;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/tmp/.hidden/evil (deleted)";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
     cs.is_signed = true;
-    cs.is_valid  = false;
-    p.code_sign  = cs;
+    cs.is_valid = false;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -658,16 +649,16 @@ TEST( multiple_high_severity_issues )
 TEST( all_findings_have_category )
 {
     whytho::ProcessInfo p;
-    p.pid      = 3200;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 3200;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/usr/bin/tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
     cs.is_signed = true;
-    cs.is_valid  = true;
-    p.code_sign  = cs;
+    cs.is_valid = true;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
@@ -680,16 +671,16 @@ TEST( all_findings_have_category )
 TEST( categories_are_distinct )
 {
     whytho::ProcessInfo p;
-    p.pid      = 3300;
-    p.ppid     = 1;
-    p.uid      = 501;
+    p.pid = 3300;
+    p.ppid = 1;
+    p.uid = 501;
     p.exe_path = "/usr/bin/tool";
     p.ancestry = { { 1, "/sbin/launchd" } };
 
     whytho::CodeSignInfo cs;
     cs.is_signed = true;
-    cs.is_valid  = true;
-    p.code_sign  = cs;
+    cs.is_valid = true;
+    p.code_sign = cs;
 
     const auto findings = whytho::analyze( p );
 
